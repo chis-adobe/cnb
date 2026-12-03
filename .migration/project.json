@@ -1,7 +1,17 @@
 {
-  "libraryUrl": "https://main--ise-boilerplate--aemdemos.aem.page/docs/library/blocks.json",
   "type": "da",
-  "contentHostUrl": "https://content.da.live/aemdemos/ise-boilerplate/",
-  "previewOrg": "aemdemos",
-  "previewSite": "ise-boilerplate"
+  "sites": {
+    "ise-boilerplate": {
+      "libraryUrl": "https://main--ise-boilerplate--aemdemos.aem.page/docs/library/blocks.json",
+      "contentHostUrl": "https://content.da.live/aemdemos/ise-boilerplate/",
+      "previewOrg": "aemdemos",
+      "previewSite": "ise-boilerplate"
+    },
+    "cnb": {
+      "libraryUrl": "https://main--cnb--chis-adobe.aem.page/docs/library/blocks.json",
+      "previewOrg": "chis-adobe",
+      "previewSite": "cnb",
+      "contentHostUrl": "https://content.da.live/chis-adobe/cnb/"
+    }
+  }
 }
