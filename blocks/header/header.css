@@ -127,8 +127,8 @@ header nav .nav-brand {
 }
 
 header nav .nav-brand img {
-  width: var(--header-brand-width);
-  height: auto;
+  width: auto;
+  height: var(--header-brand-height);
 }
 
 /* sections */
