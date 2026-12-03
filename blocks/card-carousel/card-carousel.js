@@ -2,6 +2,7 @@ import { createOptimizedPicture } from '../../scripts/aem.js';
 import { moveInstrumentation, getBlockId } from '../../scripts/scripts.js';
 import { createSliderControls, initSlider, showSlide } from '../../scripts/slider.js';
 import { createCard } from '../card/card.js';
+import { isSameOriginUrl } from '../../scripts/utils.js';
 
 export default function decorate(block) {
   const blockId = getBlockId('card-carousel');
@@ -40,6 +41,8 @@ export default function decorate(block) {
   });
 
   slidesWrapper.querySelectorAll('picture > img').forEach((img) => {
+    // external (e.g. AEM Assets delivery) images keep their authored URL
+    if (!isSameOriginUrl(img.src)) return;
     const optimizedPic = createOptimizedPicture(img.src, img.alt, false, [{ width: '750' }]);
     moveInstrumentation(img, optimizedPic.querySelector('img'));
     img.closest('picture').replaceWith(optimizedPic);

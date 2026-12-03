@@ -1,0 +1,7 @@
+/* teaser design tokens */
+:root {
+  --teaser-gap: var(--spacing-l);
+  --teaser-border-color: #e5e5e5;
+  --teaser-body-padding: var(--spacing-m);
+  --teaser-hover-shadow: 0 6px 18px rgb(0 0 0 / 12%);
+}

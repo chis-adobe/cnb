@@ -119,6 +119,48 @@ export function moveInstrumentation(from, to) {
   );
 }
 
+/* === LOCAL CONTENT PREVIEW ===
+ * The local dev server (aem up --html-folder content) serves workspace pages under /content/.
+ * When previewing that way, root-relative content paths (/nav, /footer, /about-us/...) are mapped
+ * to /content/... so fragments, references and internal links resolve to the workspace copy.
+ * On aem.page / aem.live / production hosts this is a no-op.
+ */
+const LOCAL_CONTENT_PREFIX = '/content';
+
+/**
+ * @returns {string} '/content' when previewing workspace content locally, otherwise ''
+ */
+export function getContentBasePath() {
+  const { hostname, pathname } = window.location;
+  const isLocal = hostname === 'localhost' || hostname === '127.0.0.1';
+  return isLocal && pathname.startsWith(`${LOCAL_CONTENT_PREFIX}/`) ? LOCAL_CONTENT_PREFIX : '';
+}
+
+/**
+ * Maps a root-relative content path to the path the current environment serves it from.
+ * @param {string} path Root-relative path, e.g. /nav or /about-us/media/stories/x
+ * @returns {string}
+ */
+export function resolveContentPath(path) {
+  const base = getContentBasePath();
+  if (!base || typeof path !== 'string' || !path.startsWith('/') || path.startsWith('//')) return path;
+  if (path === base || path.startsWith(`${base}/`)) return path;
+  if (/^\/(?:scripts|styles|blocks|icons|fonts|templates|tools)\//.test(path)) return path;
+  return `${base}${path === '/' ? '/index' : path}`;
+}
+
+/**
+ * Rewrites same-origin root-relative links for local content preview (no-op elsewhere).
+ * @param {Element} element
+ */
+function localizeLinks(element) {
+  if (!getContentBasePath()) return;
+  element.querySelectorAll('a[href^="/"]').forEach((a) => {
+    a.setAttribute('href', resolveContentPath(a.getAttribute('href')));
+  });
+}
+/* === END LOCAL CONTENT PREVIEW === */
+
 /* add a block id_number to a block instance (when any decorate(block) defines it)
   to be used for martech tracking, aria-controls, aria-labelledby, etc.
 */
@@ -209,7 +251,9 @@ function buildAutoBlocks(main) {
     // auto-embed bare YouTube/Vimeo links, wherever they appear
     if (FEATURES.videoLinks) {
       const videoLinks = [...main.querySelectorAll('a[href]')]
-        .filter((a) => !a.closest('.embed, .video') && isVideoLink(a.href));
+        .filter((a) => !a.closest('.embed, .video') && isVideoLink(a.href)
+          // bare links only: the link text is the URL (icon or labelled links stay links)
+          && a.textContent.trim().replace(/\/$/, '') === a.href.replace(/\/$/, ''));
       videoLinks.forEach((a) => {
         const { parentElement } = a;
         const embedBlock = buildBlock('embed', { elems: [a] });
@@ -413,6 +457,7 @@ export function decorateSections(main) {
 export function decorateMain(main) {
   // hopefully forward compatible button decoration
   decorateIcons(main);
+  localizeLinks(main);
   buildAutoBlocks(main);
   decorateSections(main);
   decorateBlocks(main);
@@ -421,6 +466,31 @@ export function decorateMain(main) {
   a11yLinks(main);
   if (FEATURES.spanTags) decorateSpanTags(main);
 }
+
+/* === TEMPLATES ===
+ * A page opts into a template with the `template` page-metadata field. Each template lives in
+ * /templates/{name}/{name}.css + {name}.js; the JS default export receives <main> before
+ * decoration. Only templates listed here are loaded.
+ */
+const TEMPLATES = ['article'];
+
+/**
+ * Loads the CSS and JS of the page template named in metadata, if any.
+ * @param {Element} main
+ */
+async function loadTemplate(main) {
+  const template = toClassName(getMetadata('template'));
+  if (!template || !TEMPLATES.includes(template)) return;
+  try {
+    const base = `${window.hlx.codeBasePath}/templates/${template}/${template}`;
+    const [mod] = await Promise.all([import(`${base}.js`), loadCSS(`${base}.css`)]);
+    if (mod.default) await mod.default(main);
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(`Template ${template} failed to load`, error);
+  }
+}
+/* === END TEMPLATES === */
 
 /**
  * Loads everything needed to get to LCP.
@@ -435,6 +505,7 @@ async function loadEager(doc) {
   }
   const main = doc.querySelector('main');
   if (main) {
+    await loadTemplate(main);
     decorateMain(main);
     document.body.classList.add('appear');
     await loadSection(main.querySelector('.section'), waitForFirstImage);

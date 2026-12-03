@@ -32,8 +32,118 @@
   height: 100%; /* @boilerplate */
 }
 
+
+/* variant: promo — promotional offer; text panel over a wide photo (desktop), stacked on mobile */
+main > .section.hero-container:has(.hero.promo) {
+  padding: 0;
+}
+
+main > .section.hero-container > .hero-wrapper:has(.hero.promo) {
+  max-width: none;
+  padding: 0;
+}
+
+.hero.promo {
+  display: flex;
+  flex-direction: column-reverse;
+  min-height: 0;
+  padding: 0;
+  background-color: var(--light-color);
+}
+
+.hero.promo picture {
+  position: static;
+  z-index: auto;
+}
+
+.hero.promo img {
+  display: block;
+  aspect-ratio: 2 / 1;
+  object-position: 80% 50%;
+}
+
+.hero.promo > div:last-child > div {
+  padding: var(--spacing-xl) var(--spacing-m);
+  text-align: center;
+}
+
+.hero.promo h1 {
+  max-width: none;
+  margin: 0;
+  color: var(--brand-primary);
+  font-size: var(--heading-font-size-l);
+}
+
+.hero.promo p {
+  margin: 0;
+  color: var(--brand-primary);
+  font-size: var(--body-font-size-m);
+  line-height: 1.35;
+}
+
+.hero.promo .rate {
+  display: block;
+  font-size: var(--hero-rate-font-size);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.hero.promo p:has(> .rate) + p {
+  margin-bottom: var(--spacing-m);
+}
+
+.hero.promo .button-wrapper {
+  margin-top: var(--spacing-s);
+}
+
+.hero.promo p:has(> .demo-note) {
+  margin-top: var(--spacing-s);
+}
+
 @media (width >= 900px) { /* @boilerplate */
   .hero { /* @boilerplate */
     padding: var(--hero-padding-desktop); /* @boilerplate */
+  }
+
+  .hero.promo {
+    display: block;
+    position: relative;
+    min-height: var(--hero-promo-min-height);
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .hero.promo picture {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hero.promo img {
+    aspect-ratio: auto;
+    object-position: 75% 50%;
+  }
+
+  .hero.promo picture::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(255 255 255 / 85%) 0%, rgb(255 255 255 / 55%) 35%, rgb(255 255 255 / 0%) 55%);
+  }
+
+  .hero.promo > div:last-child {
+    position: relative;
+    max-width: var(--max-width-site);
+    margin: 0 auto;
+    padding: 0 var(--spacing-l);
+  }
+
+  .hero.promo > div:last-child > div {
+    max-width: 480px;
+    padding: var(--spacing-xxl) 0;
+    text-align: left;
+  }
+
+  .hero.promo h1 {
+    font-size: var(--heading-font-size-l);
   }
 }

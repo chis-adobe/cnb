@@ -31,14 +31,15 @@
  */
 :root { /* @boilerplate */
   /* colors */
-  --brand-primary: #666; /* @boilerplate */
-  --brand-secondary: #999; /* @boilerplate */
-  --background-color: white; /* @boilerplate */
-  --light-color: #f8f8f8; /* @boilerplate */
-  --dark-color: #505050; /* @boilerplate */
-  --text-color: #131313; /* @boilerplate */
-  --link-color: #3b63fb; /* @boilerplate */
-  --link-hover-color: #1d3ecf; /* @boilerplate */
+  --brand-primary: #0051a5;
+  --brand-secondary: #003c71;
+  --brand-accent: #fedf01;
+  --background-color: white;
+  --light-color: #f8f8f8;
+  --dark-color: #545454;
+  --text-color: #333;
+  --link-color: #0051a5;
+  --link-hover-color: #003c71;
   --overlay-background-color: lightgrey; /* @boilerplate */
   --error-color: firebrick; /* @boilerplate */
 
@@ -50,7 +51,7 @@
 
   /* fonts */
   --body-font-family: roboto, roboto-fallback, sans-serif; /* @boilerplate */
-  --heading-font-family: roboto-condensed, roboto-condensed-fallback, sans-serif; /* @boilerplate */
+  --heading-font-family: roboto, roboto-fallback, sans-serif;
   --fixed-font-family: 'Roboto Mono', menlo, consolas, monospace; /* @boilerplate */
 
   /* body sizes */
@@ -61,17 +62,18 @@
   --body-font-size-xs: 14px; /* @boilerplate */
 
   /* heading sizes */
-  --heading-font-size-xxl: 44px; /* @boilerplate */
-  --heading-font-size-xl: 40px; /* @boilerplate */
-  --heading-font-size-l: 36px; /* @boilerplate */
-  --heading-font-size-m: 32px; /* @boilerplate */
-  --heading-font-size-s: 28px; /* @boilerplate */
-  --heading-font-size-xs: 24px; /* @boilerplate */
+  --heading-font-size-xxl: 40px;
+  --heading-font-size-xl: 34px;
+  --heading-font-size-l: 28px;
+  --heading-font-size-m: 24px;
+  --heading-font-size-s: 20px;
+  --heading-font-size-xs: 18px;
 
   /* line heights & weights */
   --body-line-height: 1.6; /* @boilerplate */
-  --heading-line-height: 1.25; /* @boilerplate */
-  --heading-font-weight: 600; /* @boilerplate */
+  --heading-line-height: 1.2;
+  --heading-font-weight: 400;
+  --heading-color: var(--brand-primary);
 
   /* space above/below text elements */
   --element-margin-top: 0.8em; /* @boilerplate */
@@ -105,10 +107,12 @@
 
   /* buttons (primary CTA = action color; secondary = outline) */
   --button-margin: 12px 0; /* @boilerplate */
-  --button-padding: 0.5em 1.2em; /* @boilerplate */
+  --button-padding: 14px 20px;
   --button-border-width: 2px; /* @boilerplate */
-  --button-border-radius: 2.4em; /* @boilerplate */
-  --button-font-weight: 500; /* @boilerplate */
+  --button-border-radius: 0;
+  --button-font-weight: 500;
+  --button-font-size: 14px;
+  --button-letter-spacing: 0.06em;
   --button-line-height: 1.25; /* @boilerplate */
   --button-background: var(--color-action); /* @boilerplate */
   --button-hover-background: var(--color-action-hover); /* @boilerplate */
@@ -116,7 +120,7 @@
   --button-disabled-background: var(--light-color); /* @boilerplate */
 
   /* nav heights */
-  --nav-height: 64px; /* @boilerplate */
+  --nav-height: 72px;
   --breadcrumbs-height: 34px; /* @boilerplate */
   --header-height: var(--nav-height); /* @boilerplate */
 }
@@ -177,6 +181,7 @@ h6 { /* @boilerplate */
   font-weight: var(--heading-font-weight); /* @boilerplate */
   line-height: var(--heading-line-height); /* @boilerplate */
   scroll-margin: var(--spacing-xl); /* @boilerplate */
+  color: var(--heading-color);
 }
 
 h1 { font-size: var(--heading-font-size-xxl); } /* @boilerplate */
@@ -321,10 +326,13 @@ button { /* @boilerplate */
   border-radius: var(--button-border-radius); /* @boilerplate */
   padding: var(--button-padding); /* @boilerplate */
   font-family: var(--body-font-family); /* @boilerplate */
+  font-size: var(--button-font-size);
   font-style: normal; /* @boilerplate */
   font-weight: var(--button-font-weight); /* @boilerplate */
+  letter-spacing: var(--button-letter-spacing);
   line-height: var(--button-line-height); /* @boilerplate */
   text-align: center; /* @boilerplate */
+  text-transform: uppercase;
   text-decoration: none; /* @boilerplate */
   background-color: var(--button-background); /* @boilerplate */
   color: var(--button-text-color); /* @boilerplate */
@@ -352,7 +360,30 @@ a.button.secondary,
 button.secondary { /* @boilerplate */
   background-color: unset; /* @boilerplate */
   border: var(--button-border-width) solid currentcolor; /* @boilerplate */
-  color: var(--text-color); /* @boilerplate */
+  color: var(--link-color);
+}
+
+a.button.secondary:hover,
+a.button.secondary:focus {
+  background-color: var(--link-color);
+  border-color: var(--link-color);
+  color: var(--background-color);
+}
+
+/* text link CTA (authored as a plain link alone in a paragraph inside blocks) */
+.link-cta {
+  font-size: var(--button-font-size);
+  font-weight: var(--button-font-weight);
+  letter-spacing: var(--button-letter-spacing);
+  text-transform: uppercase;
+}
+
+/* demo labelling — marks content that is illustrative, not a live offer */
+.demo-note {
+  display: block;
+  font-size: var(--body-font-size-xs);
+  font-style: italic;
+  color: var(--dark-color);
 }
 
 /* tooltip — authorable via [[tooltip]<a href="#" title="...">text</a>] bracket syntax */
@@ -473,12 +504,14 @@ main > .section:first-of-type { /* @boilerplate */
     --body-font-size-xs: 16px; /* @boilerplate */
   
     /* heading sizes increased by 2px */
-    --heading-font-size-xxl: 46px; /* @boilerplate */
-    --heading-font-size-xl: 42px; /* @boilerplate */
-    --heading-font-size-l: 38px; /* @boilerplate */
-    --heading-font-size-m: 34px; /* @boilerplate */
-    --heading-font-size-s: 30px; /* @boilerplate */
-    --heading-font-size-xs: 26px; /* @boilerplate */
+    --heading-font-size-xxl: 56px;
+    --heading-font-size-xl: 48px;
+    --heading-font-size-l: 32px;
+    --heading-font-size-m: 26px;
+    --heading-font-size-s: 22px;
+    --heading-font-size-xs: 18px;
+    --nav-height: 96px;
+    --section-spacious-padding: 72px;
 
     /* spacing scale increased by 4px */
     --spacing-xxl: 34px; /* @boilerplate */
@@ -607,4 +640,53 @@ main .section.highlight { /* @boilerplate */
   background-color: var(--light-color); /* @boilerplate */
   margin: 0; /* @boilerplate */
   padding: var(--spacing-xl) 0; /* @boilerplate */
+}
+
+/* section style: centered — centers default content (headings, intro copy, CTAs) */
+main .section.centered .default-content-wrapper {
+  text-align: center;
+}
+
+main .section.centered .default-content-wrapper p {
+  max-width: 820px;
+  margin-inline: auto;
+  font-size: var(--body-font-size-m);
+}
+
+/* a standalone image paragraph in centered content spans the content width */
+main .section.centered .default-content-wrapper p:has(> picture:only-child) {
+  max-width: none;
+}
+
+main .section.centered .default-content-wrapper p > picture:only-child img {
+  width: 100%;
+}
+
+/* section style: spacious — generous vertical rhythm with a hairline divider */
+main > .section.spacious {
+  padding-block: var(--section-spacious-padding, 48px);
+  border-top: 1px solid var(--section-divider-color, #e5e5e5);
+}
+
+/* section style: notice — slim regulatory notice bar (e.g. FDIC digital sign) */
+main > .section.notice {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--section-divider-color, #e5e5e5);
+  background-color: var(--light-color);
+}
+
+main > .section.notice p {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-s);
+  margin: 0;
+  font-size: var(--body-font-size-xs);
+  font-style: italic;
+  line-height: 1.4;
+}
+
+main > .section.notice img {
+  flex: none;
+  width: 40px;
+  height: auto;
 }

@@ -148,3 +148,46 @@ export function getVimeoEmbedHtml(url, autoplay = false, background = false) {
 </div>`;
 }
 /* === END video autoblock from link === */
+
+/* === EDITORIAL METADATA HELPERS (teaser block, article template) === */
+
+/**
+ * Formats a yyyy-mm-dd metadata date for the page language.
+ * @param {string} isoDate
+ * @returns {string} localized date, or '' when the value is not a valid date
+ */
+export function formatMetadataDate(isoDate) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate || '')) return '';
+  const date = new Date(`${isoDate}T12:00:00`);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat(document.documentElement.lang || 'en', { dateStyle: 'long' }).format(date);
+}
+
+/**
+ * True for http(s) URLs (absolute or relative to the current page).
+ * @param {string} src
+ * @returns {boolean}
+ */
+export function isHttpUrl(src) {
+  try {
+    const { protocol } = new URL(src, window.location.href);
+    return protocol === 'https:' || protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * True when src resolves to the current origin. Images from other origins (e.g. AEM Assets
+ * delivery URLs) must not be passed to createOptimizedPicture, which keeps only the pathname.
+ * @param {string} src
+ * @returns {boolean}
+ */
+export function isSameOriginUrl(src) {
+  try {
+    return new URL(src, window.location.href).origin === window.location.origin;
+  } catch {
+    return false;
+  }
+}
+/* === END EDITORIAL METADATA HELPERS === */

@@ -28,4 +28,36 @@
     flex: 1; /* @boilerplate */
     order: unset; /* @boilerplate */
   }
+
+  .columns.contact > div {
+    align-items: flex-start;
+  }
+}
+
+/* variant: contact — centered contact pathways with an icon, heading, copy and a text-link CTA */
+.columns.contact > div {
+  gap: var(--spacing-xl);
+  margin-top: var(--spacing-l);
+  text-align: center;
+}
+
+.columns.contact .icon {
+  width: 48px;
+  height: 48px;
+}
+
+.columns.contact h3 {
+  margin: var(--spacing-xs) 0;
+  font-size: var(--heading-font-size-m);
+}
+
+.columns.contact p {
+  margin: 0 0 var(--spacing-s);
+}
+
+.columns.contact p:last-child a {
+  font-size: var(--button-font-size);
+  font-weight: 700;
+  letter-spacing: var(--button-letter-spacing);
+  text-transform: uppercase;
 }

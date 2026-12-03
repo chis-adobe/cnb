@@ -4,4 +4,8 @@
   --hero-padding-desktop: var(--spacing-xl) var(--spacing-l); /* @boilerplate */
   --hero-min-height: 300px; /* @boilerplate */
   --hero-heading-max-width: var(--max-width-site); /* @boilerplate */
+
+  /* hero (promo) */
+  --hero-rate-font-size: 56px;
+  --hero-promo-min-height: 440px;
 }

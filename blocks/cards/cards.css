@@ -27,3 +27,43 @@
   aspect-ratio: var(--cards-image-aspect-ratio); /* @boilerplate */
   object-fit: var(--cards-image-object-fit); /* @boilerplate */
 }
+
+/* variant: services — borderless pathway cards with photo, centered copy and a text-link CTA */
+.cards.services > ul {
+  grid-template-columns: 1fr;
+  gap: var(--spacing-xl);
+  margin-top: var(--spacing-l);
+}
+
+.cards.services > ul > li {
+  border: 0;
+  background: none;
+  text-align: center;
+}
+
+.cards.services .cards-card-body {
+  margin: var(--spacing-s) 0 0;
+}
+
+.cards.services .cards-card-body h3 {
+  margin: var(--spacing-s) 0 var(--spacing-xs);
+  font-size: var(--heading-font-size-m);
+}
+
+.cards.services .cards-card-body p {
+  margin: 0 0 var(--spacing-s);
+  font-size: var(--body-font-size-s);
+}
+
+.cards.services .cards-card-body p:last-child a {
+  font-size: var(--button-font-size);
+  font-weight: 700;
+  letter-spacing: var(--button-letter-spacing);
+  text-transform: uppercase;
+}
+
+@media (width >= 900px) {
+  .cards.services > ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

@@ -9,6 +9,7 @@ import {
   decorateMain,
   ensureDOMPurify,
   moveInstrumentation,
+  resolveContentPath,
 } from '../../scripts/scripts.js';
 
 import {
@@ -22,8 +23,9 @@ import {
  * @param {string} path The path to the fragment
  * @returns {Promise<HTMLElement>} The root element of the fragment
  */
-export async function loadFragment(path) {
-  if (path && path.startsWith('/') && !path.startsWith('//')) {
+export async function loadFragment(fragmentPath) {
+  if (fragmentPath && fragmentPath.startsWith('/') && !fragmentPath.startsWith('//')) {
+    const path = resolveContentPath(fragmentPath);
     await ensureDOMPurify();
     const resp = await fetch(`${path}.plain.html`);
     if (resp.ok) {

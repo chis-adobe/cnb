@@ -1,0 +1,48 @@
+/* article template — readable single column with a metadata-driven header */
+body.article main > .section > div:not(.bg-image) {
+  max-width: 840px;
+}
+
+body.article main > .section:first-of-type {
+  padding-bottom: 0;
+}
+
+body.article .article-header {
+  text-align: center;
+}
+
+body.article .article-eyebrow {
+  margin: var(--spacing-l) 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+body.article .article-header h1 {
+  margin: var(--spacing-s) 0;
+  font-size: var(--heading-font-size-xl);
+}
+
+body.article .article-details {
+  margin: 0 0 var(--spacing-l);
+  color: var(--dark-color);
+  font-size: var(--body-font-size-xs);
+  font-weight: 500;
+}
+
+body.article .article-image {
+  margin: 0;
+  line-height: 0;
+}
+
+body.article .article-image img {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+}
+
+body.article main h2 {
+  margin-top: var(--spacing-xl);
+  font-size: var(--heading-font-size-l);
+}
