@@ -121,7 +121,7 @@ export function moveInstrumentation(from, to) {
 
 /* === LOCAL CONTENT PREVIEW ===
  * The local dev server (aem up --html-folder content) serves workspace pages under /content/.
- * When previewing that way, root-relative content paths (/nav, /footer, /about-us/...) are mapped
+ * When previewing that way, root-relative content paths (/fragments/en/nav, /en/...) are mapped
  * to /content/... so fragments, references and internal links resolve to the workspace copy.
  * On aem.page / aem.live / production hosts this is a no-op.
  */
@@ -146,7 +146,8 @@ export function resolveContentPath(path) {
   if (!base || typeof path !== 'string' || !path.startsWith('/') || path.startsWith('//')) return path;
   if (path === base || path.startsWith(`${base}/`)) return path;
   if (/^\/(?:scripts|styles|blocks|icons|fonts|templates|tools)\//.test(path)) return path;
-  return `${base}${path === '/' ? '/index' : path}`;
+  const pagePath = path.endsWith('/') ? `${path}index` : path;
+  return `${base}${pagePath}`;
 }
 
 /**
@@ -160,6 +161,32 @@ function localizeLinks(element) {
   });
 }
 /* === END LOCAL CONTENT PREVIEW === */
+
+/* === LANGUAGE ROOTS ===
+ * Visitor-facing content lives under a language root (/en/...). The language comes from the first
+ * path segment and selects the shared fragments (/fragments/{language}/nav and /footer).
+ */
+const LANGUAGES = ['en'];
+const DEFAULT_LANGUAGE = 'en';
+
+/**
+ * @returns {string} language of the current page, e.g. 'en'
+ */
+export function getLanguage() {
+  const path = window.location.pathname.slice(getContentBasePath().length);
+  const [, first] = path.split('/');
+  return LANGUAGES.includes(first) ? first : DEFAULT_LANGUAGE;
+}
+
+/**
+ * Default path of a language-specific shared fragment (page metadata can override it).
+ * @param {string} name Fragment name, e.g. 'nav' or 'footer'
+ * @returns {string} e.g. /fragments/en/nav
+ */
+export function getLanguageFragmentPath(name) {
+  return `/fragments/${getLanguage()}/${name}`;
+}
+/* === END LANGUAGE ROOTS === */
 
 /* === PAGE REFERENCES ===
  * Blocks that reference other pages (teaser, cards) author only a link; the referenced page's
@@ -552,7 +579,7 @@ async function loadTemplate(main) {
  * @param {Element} doc The container element
  */
 async function loadEager(doc) {
-  document.documentElement.lang = 'en';
+  document.documentElement.lang = getLanguage();
   decorateTemplateAndTheme();
   if (FEATURES.themeSheet) loadThemeSpreadSheetConfig();
   if (getMetadata('breadcrumbs').toLowerCase() === 'true') {
