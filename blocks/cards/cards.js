@@ -5,37 +5,39 @@ import {
 import { createCard } from '../card/card.js';
 import { isSameOriginUrl, isHttpUrl } from '../../scripts/utils.js';
 
+/* Label of the call to action on page-backed cards (the same for every card). */
+const REFERENCE_CTA_LABEL = 'Learn More';
+const PAGE_PATH_RE = /^\/[^\s]*$/;
+
 /**
- * A reference row contains nothing but one link to a page of this site (no image, no other text).
- * Its card content (image, title, description) comes from the referenced page's metadata.
+ * A page-backed (reference) row contains nothing but the path of a page on this site, typed as
+ * plain text (e.g. /en/personal-banking) or as a link. Its card content (image, title,
+ * description) comes from the referenced page's metadata.
  * @param {Element} row
- * @returns {HTMLAnchorElement|null}
+ * @returns {string|null} the page path to fetch, or null for an ordinary authored row
  */
-function getReferenceLink(row) {
+function getReferencePath(row) {
   if (row.querySelector('picture, img')) return null;
+  const text = row.textContent.trim();
   const links = row.querySelectorAll('a[href]');
-  if (links.length !== 1) return null;
-  const [link] = links;
-  if (row.textContent.trim() !== link.textContent.trim()) return null;
-  return toPagePath(link.getAttribute('href')) ? link : null;
+  if (links.length > 1) return null;
+  if (links.length === 1 && links[0].textContent.trim() !== text) return null;
+  const ref = links.length ? links[0].getAttribute('href') : text;
+  if (!links.length && !PAGE_PATH_RE.test(ref)) return null;
+  return toPagePath(ref);
 }
 
 /**
  * Rebuilds a reference row into the same cells an authored card has:
- * [image] [h3 title, description, CTA link]. The authored link text is kept as the CTA label;
- * a bare link (text = URL) links the title instead.
+ * [image] [h3 title, description, "Learn More" link], so card variants style it unchanged.
  * @param {Element} row
- * @param {HTMLAnchorElement} link
+ * @param {string} path page path returned by getReferencePath
  */
-async function resolveReferenceRow(row, link) {
-  const href = link.getAttribute('href');
-  const meta = await fetchPageMetadata(toPagePath(href));
-  if (!meta?.title) return; // unresolved: keep the authored link so the card still works
+async function resolveReferenceRow(row, path) {
+  const meta = await fetchPageMetadata(path);
+  if (!meta?.title) return; // unresolved: keep the authored row as is
 
-  const label = link.textContent.trim();
-  const isBare = !label || label === href || label === link.href;
   const cells = [];
-
   if (meta.image && isHttpUrl(meta.image)) {
     const imageCell = document.createElement('div');
     const picture = document.createElement('picture');
@@ -50,28 +52,20 @@ async function resolveReferenceRow(row, link) {
 
   const bodyCell = document.createElement('div');
   const title = document.createElement('h3');
-  if (isBare) {
-    const titleLink = document.createElement('a');
-    titleLink.href = href;
-    titleLink.textContent = meta.title;
-    title.append(titleLink);
-  } else {
-    title.textContent = meta.title;
-  }
+  title.textContent = meta.title;
   bodyCell.append(title);
   if (meta.description) {
     const description = document.createElement('p');
     description.textContent = meta.description;
     bodyCell.append(description);
   }
-  if (!isBare) {
-    const cta = document.createElement('p');
-    const ctaLink = document.createElement('a');
-    ctaLink.href = href;
-    ctaLink.textContent = label;
-    cta.append(ctaLink);
-    bodyCell.append(cta);
-  }
+  const cta = document.createElement('p');
+  const ctaLink = document.createElement('a');
+  ctaLink.href = path;
+  ctaLink.textContent = REFERENCE_CTA_LABEL;
+  ctaLink.setAttribute('aria-label', `${REFERENCE_CTA_LABEL}: ${meta.title}`);
+  cta.append(ctaLink);
+  bodyCell.append(cta);
   cells.push(bodyCell);
   row.replaceChildren(...cells);
 }
@@ -85,8 +79,8 @@ export default async function decorate(block) {
 
   // page-backed cards: resolve link-only rows from the referenced pages' metadata
   await Promise.all([...block.children].map((row) => {
-    const link = getReferenceLink(row);
-    return link ? resolveReferenceRow(row, link) : null;
+    const path = getReferencePath(row);
+    return path ? resolveReferenceRow(row, path) : null;
   }));
 
   /* change to ul, li */
