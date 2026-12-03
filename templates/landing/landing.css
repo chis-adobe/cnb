@@ -1,0 +1,27 @@
+/* landing template — metadata-driven page header for banking landing pages */
+body.landing .landing-header {
+  text-align: center;
+}
+
+body.landing .landing-header h1 {
+  margin: var(--spacing-l) 0 var(--spacing-s);
+  font-size: var(--heading-font-size-xl);
+}
+
+body.landing .landing-description {
+  max-width: 760px;
+  margin: 0 auto var(--spacing-l);
+  font-size: var(--body-font-size-m);
+}
+
+body.landing .landing-image {
+  max-width: 840px;
+  margin: 0 auto;
+  line-height: 0;
+}
+
+body.landing .landing-image img {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+}

@@ -138,7 +138,7 @@ export function getContentBasePath() {
 
 /**
  * Maps a root-relative content path to the path the current environment serves it from.
- * @param {string} path Root-relative path, e.g. /nav or /about-us/media/stories/x
+ * @param {string} path Root-relative path, e.g. /fragments/nav or /about-us/media/stories/x
  * @returns {string}
  */
 export function resolveContentPath(path) {
@@ -160,6 +160,61 @@ function localizeLinks(element) {
   });
 }
 /* === END LOCAL CONTENT PREVIEW === */
+
+/* === PAGE REFERENCES ===
+ * Blocks that reference other pages (teaser, cards) author only a link; the referenced page's
+ * canonical fields are read from its page metadata block, which Edge Delivery delivers as <meta>
+ * tags in the page <head>. Updating a page's metadata (and previewing/publishing it) updates every
+ * referring block without editing the blocks. Pages with an empty body still resolve.
+ */
+/* links copied from this site's preview/live hosts are accepted; only their path is used */
+const EDS_HOST_SUFFIXES = ['.aem.page', '.aem.live', '.hlx.page', '.hlx.live'];
+const pageMetadataCache = new Map();
+
+/**
+ * Resolves an authored reference to a page path of this site, or null when it is not one.
+ * @param {string} ref Link href or plain path
+ * @returns {string|null} path to fetch in the current environment
+ */
+export function toPagePath(ref) {
+  try {
+    const url = new URL(ref, window.location.href);
+    const isSite = url.origin === window.location.origin
+      || EDS_HOST_SUFFIXES.some((suffix) => url.hostname.endsWith(suffix));
+    return isSite && url.protocol.startsWith('http') ? resolveContentPath(url.pathname) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Reads a referenced page's canonical metadata from its delivered <head>.
+ * @param {string} path Page path returned by {@link toPagePath}
+ * @returns {Promise<Record<string, string>|null>} null when the page cannot be loaded
+ */
+export async function fetchPageMetadata(path) {
+  if (!pageMetadataCache.has(path)) {
+    pageMetadataCache.set(path, (async () => {
+      const resp = await fetch(path);
+      if (!resp.ok) return null;
+      const doc = new DOMParser().parseFromString(await resp.text(), 'text/html');
+      const read = (name) => {
+        const attr = name.includes(':') ? 'property' : 'name';
+        return doc.head.querySelector(`meta[${attr}="${name}"]`)?.content?.trim() || '';
+      };
+      return {
+        title: read('og:title') || doc.title,
+        description: read('description'),
+        image: read('og:image'),
+        category: read('category'),
+        readingTime: read('reading-time'),
+        date: read('publication-date'),
+      };
+    })().catch(() => null));
+  }
+  return pageMetadataCache.get(path);
+}
+/* === END PAGE REFERENCES === */
 
 /* add a block id_number to a block instance (when any decorate(block) defines it)
   to be used for martech tracking, aria-controls, aria-labelledby, etc.
@@ -472,7 +527,7 @@ export function decorateMain(main) {
  * /templates/{name}/{name}.css + {name}.js; the JS default export receives <main> before
  * decoration. Only templates listed here are loaded.
  */
-const TEMPLATES = ['article'];
+const TEMPLATES = ['article', 'landing'];
 
 /**
  * Loads the CSS and JS of the page template named in metadata, if any.

@@ -4,43 +4,12 @@
  * Authoring: one row per referenced page, containing a link (or a path) to that page.
  * Variants: `featured` (image, category, title, description, date, reading time) and
  * `compact` (category, title, reading time). No teaser text is authored on the referring page;
- * everything comes from the referenced page's metadata block, delivered as <meta> tags.
+ * everything comes from the referenced page's metadata block (see PAGE REFERENCES in scripts.js).
  */
-import { getBlockId, resolveContentPath } from '../../scripts/scripts.js';
+import { getBlockId, toPagePath, fetchPageMetadata } from '../../scripts/scripts.js';
 import { formatMetadataDate, isHttpUrl } from '../../scripts/utils.js';
 
 const MAX_REFERENCES = 12;
-/* links copied from this site's preview/live hosts are accepted; only their path is used */
-const EDS_HOST_SUFFIXES = ['.aem.page', '.aem.live', '.hlx.page', '.hlx.live'];
-const metaCache = new Map();
-
-/**
- * Reads the referenced page's metadata from its delivered <head>.
- * @param {string} path Same-origin page path
- * @returns {Promise<Record<string, string>|null>}
- */
-async function fetchPageMetadata(path) {
-  if (!metaCache.has(path)) {
-    metaCache.set(path, (async () => {
-      const resp = await fetch(path);
-      if (!resp.ok) return null;
-      const doc = new DOMParser().parseFromString(await resp.text(), 'text/html');
-      const read = (name) => {
-        const attr = name.includes(':') ? 'property' : 'name';
-        return doc.head.querySelector(`meta[${attr}="${name}"]`)?.content?.trim() || '';
-      };
-      return {
-        title: read('og:title') || doc.title,
-        description: read('description'),
-        image: read('og:image'),
-        category: read('category'),
-        readingTime: read('reading-time'),
-        date: read('publication-date'),
-      };
-    })().catch(() => null));
-  }
-  return metaCache.get(path);
-}
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -77,22 +46,6 @@ function buildTeaser(href, meta, featured) {
   link.append(body);
   li.append(link);
   return li;
-}
-
-/**
- * Resolves an authored reference to a same-origin page path, or null if it is not a page of this site.
- * @param {string} ref Link href or plain path
- * @returns {string|null}
- */
-function toPagePath(ref) {
-  try {
-    const url = new URL(ref, window.location.href);
-    const isSite = url.origin === window.location.origin
-      || EDS_HOST_SUFFIXES.some((suffix) => url.hostname.endsWith(suffix));
-    return isSite && url.protocol.startsWith('http') ? resolveContentPath(url.pathname) : null;
-  } catch {
-    return null;
-  }
 }
 
 /**

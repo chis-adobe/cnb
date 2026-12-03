@@ -200,9 +200,11 @@ header nav .nav-tools ul a:any-link {
   color: var(--text-color);
 }
 
-header nav .nav-tools p:has(.icon-search) {
+/* search: an icon link in its own one-item list (a form DA keeps for icon-only links) */
+header nav .nav-tools ul:has(.icon-search) {
   grid-area: search;
   display: none;
+  padding: 0;
 }
 
 header nav .nav-tools .button-wrapper {
@@ -380,8 +382,9 @@ header .breadcrumbs ol li[aria-current] {
     font-size: 13px;
   }
 
-  header nav .nav-tools p:has(.icon-search) {
+  header nav .nav-tools ul:has(.icon-search) {
     display: block;
+    align-self: center;
   }
 
   header .breadcrumbs {
